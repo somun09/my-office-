@@ -1409,6 +1409,9 @@
     $('btnSidebar').addEventListener('click', function () {
       $('sidebar').classList.toggle('open');
     });
+    document.querySelector('.room').addEventListener('click', function () {
+      if (window.innerWidth <= 920) $('sidebar').classList.remove('open');
+    });
     $('sidebar').addEventListener('click', function (e) {
       if (window.innerWidth <= 920 && e.target.classList.contains('card-head')) return;
     });

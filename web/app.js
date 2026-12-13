@@ -162,6 +162,11 @@
     return state.seats.filter(function (s) { return !s.active; });
   }
   function isRelay() { return !!(state.relay && state.relay.connected && state.relay.url); }
+  function safeUrl(u) {
+    u = String(u || '');
+    if (/^https?:\/\//i.test(u) || /^data:image\//i.test(u) || /^blob:/i.test(u) || u.charAt(0) === '/') return u;
+    return '';
+  }
   function baseUrl() { return String(state.relay.url || '').replace(/\/+$/, ''); }
   function authToken() { try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
   function setAuthToken(t) {
@@ -293,7 +298,8 @@
   function summaryCardHTML(item, compact) {
     var s = item.summary || {};
     var lines = (s.lines || []).slice(0, 3);
-    var url = s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(trimText(s.url, 48)) + '</a>' : '';
+    var url = s.url ? safeUrl(s.url) : '';
+    if (url) url = '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(trimText(url, 48)) + '</a>';
     var del = compact && !isRelay()
       ? '<button class="del" data-del-summary="' + esc(item.id) + '" title="요약 카드 지우기">✕</button>' : '';
     return '<article class="summary-card' + (compact ? '' : ' feed-summary') + '" data-id="' + esc(item.id) + '">' +
@@ -319,7 +325,7 @@
     if (!list || !list.length) return '';
     var html = '<div class="attach-grid">';
     list.forEach(function (a) {
-      var url = a.url || '';
+      var url = safeUrl(a.url);
       if (url && url.charAt(0) === '/' && isRelay()) url = baseUrl() + url;
       if (a.kind === 'image' && url) {
         html += '<a href="' + esc(url) + '" target="_blank" rel="noopener"><img src="' + esc(url) + '" alt="' + esc(a.name) + '"></a>';
@@ -437,7 +443,7 @@
     bar.classList.remove('hidden');
     $('meetingTitle').textContent = trimText(m.topic || '회의', 42);
     var modeLabel = m.style === 'round' ? '순서제' : '자유 토론';
-    if (m.mode === 'one') modeLabel = '1:1';
+    if (m.mode === 'one' || (m.participants && m.participants.length === 1)) modeLabel = '1:1';
     $('meetingMeta').textContent = modeLabel + ' · 발언 ' + (m.speechCount || 0) + '/' + (m.turns || 12) + ' · ' + m.participants.length + '명';
     var q = '';
     if (m.mode === 'one') {
@@ -464,7 +470,10 @@
     $('targetSelect').classList.toggle('hidden', state.draft.mode !== 'one');
     var sel = $('targetSelect');
     var actives = activeSeats();
-    if (state.draft.mode === 'one' && !state.draft.target && actives.length) state.draft.target = actives[0].code;
+    if (state.draft.mode === 'one') {
+      var stillActive = actives.some(function (s) { return s.code === state.draft.target; });
+      if (!stillActive) state.draft.target = actives.length ? actives[0].code : '';
+    }
     sel.innerHTML = actives.map(function (s) {
       return '<option value="' + s.code + '"' + (s.code === state.draft.target ? ' selected' : '') + '>' + esc(s.name) + '</option>';
     }).join('');
@@ -656,7 +665,7 @@
   /* ---------------------------------------------------------- 로컬 전송 */
   function localSend(text) {
     var participants = state.draft.mode === 'one'
-      ? [state.draft.target]
+      ? [state.draft.target].filter(function (code) { return !!code; })
       : activeSeats().map(function (s) { return s.code; }).filter(function (c) {
           return state.draft.excluded.indexOf(c) < 0;
         });
@@ -783,7 +792,7 @@
 
   function relaySend(text) {
     var participants = state.draft.mode === 'one'
-      ? [state.draft.target]
+      ? [state.draft.target].filter(function (code) { return !!code; })
       : activeSeats().map(function (s) { return s.code; }).filter(function (c) {
           return state.draft.excluded.indexOf(c) < 0;
         });
@@ -1147,6 +1156,11 @@
 
   function finishConnect(cand, authMode) {
     state.relay = { url: cand.url, connected: true, authMode: authMode };
+    state.draft.quote = null;
+    state.draft.files = [];
+    state.draft.agendaId = null;
+    state.draft.excluded = [];
+    state.meeting = null;
     if (cand.auth && cand.auth.owner_name) state.ownerName = cand.auth.owner_name;
     if (cand.auth && cand.auth.room_name) state.roomName = cand.auth.room_name;
     if (cand.authMode !== 'google' && cand.authMode !== 'password') setAuthToken('');

@@ -210,3 +210,4 @@ cd relay && python -m pytest -q
 - **화면에서**: 참석자 줄의 ✎ → 이름 변경(이 브라우저 표시). 예비 자리에서 **활성**을 누르면 클로드가 합류합니다.
 - **서버까지 같이**: Render의 `SEAT_LABELS`(표시 이름), `SEAT_ALIASES`(지목 별칭)를 바꿉니다. 예: `SEAT_ALIASES={"pickle2":["인절미"],"pickle3":["찹쌀"]}` → `@인절미` 지목이 동작합니다.
 - 비서를 **새로 추가**하려면 `relay/main.py`의 `BASE_SEATS`와 `web/config.js`의 `SEATS`를 같은 코드로 함께 고쳐야 합니다. 목록에 없는 이름을 보내면 `422`가 납니다.
+- 서버는 화면에 없는 `gpt`(챗지피티)·`rok`(그록봇) 코드도 예비로 알고 있습니다. 화면에 올리려면 `web/config.js`의 `SEATS`에 같은 코드로 한 줄 추가하면 됩니다.

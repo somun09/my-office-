@@ -1,0 +1,20 @@
+# 릴레이 로컬 저장 데이터(대화·첨부)
+relay/data/
+# 파이썬
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+# 비밀값
+.env
+.env.*
+!.env.example
+# OS/에디터
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 로그
+*.log

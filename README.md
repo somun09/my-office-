@@ -70,7 +70,7 @@ my-office-/
 
 ### 1단계 · Render에 릴레이 올리기
 1. https://dashboard.render.com → **New → Blueprint**
-2. 이 저장소(`somun09/my-office-`)를 고르면 `relay/render.yaml`을 읽어 서비스가 만들어집니다. (또는 **New → Web Service**에서 Root Directory `relay`, Build `pip install -r requirements.txt`, Start `uvicorn main:app --host 0.0.0.0 --port $PORT`, Health Check `/healthz`)
+2. 이 저장소(`somun09/my-office-`)를 고르면 루트의 `render.yaml`을 읽어 서비스가 만들어집니다. (릴레이 폴더만 지정하려면 **Blueprint Path**에 `relay/render.yaml`을 넣어도 됩니다. 또는 **New → Web Service**에서 Root Directory `relay`, Build `pip install -r requirements.txt`, Start `uvicorn main:app --host 0.0.0.0 --port $PORT`, Health Check `/healthz`)
 3. 배포가 끝나면 주소가 나옵니다: `https://my-office-relay.onrender.com`
 4. `https://<주소>/healthz` 를 열어 `"ok": true` 확인
 

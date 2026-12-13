@@ -110,6 +110,13 @@
     s = String(s || '').replace(/\s+/g, ' ').trim();
     return s.length > n ? s.slice(0, n - 1) + '…' : s;
   }
+  function particle(name, kind) {
+    var last = String(name || '').charCodeAt(String(name || '').length - 1);
+    var batchim = last >= 0xac00 && last <= 0xd7a3 ? (last - 0xac00) % 28 !== 0 : true;
+    var table = { ro: ['으로', '로'], eul: ['을', '를'], i: ['이', '가'], un: ['은', '는'] };
+    var pair = table[kind] || table.i;
+    return name + (batchim ? pair[0] : pair[1]);
+  }
   function fmtTime(iso) {
     if (!iso) return '';
     var d = new Date(iso);
@@ -287,7 +294,10 @@
     var s = item.summary || {};
     var lines = (s.lines || []).slice(0, 3);
     var url = s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(trimText(s.url, 48)) + '</a>' : '';
+    var del = compact && !isRelay()
+      ? '<button class="del" data-del-summary="' + esc(item.id) + '" title="요약 카드 지우기">✕</button>' : '';
     return '<article class="summary-card' + (compact ? '' : ' feed-summary') + '" data-id="' + esc(item.id) + '">' +
+      del +
       '<h3>' + esc(s.title || item.message || '자료 요약') + '</h3>' +
       (url ? url : '') +
       '<ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
@@ -1213,7 +1223,7 @@
     seat.customName = true;
     closeModal('renameModal');
     renderAll();
-    toast(seat.name + '으로 바꿨습니다' + (isRelay() ? ' (릴레이 표시 이름은 SEAT_LABELS에서 맞춰 주세요)' : ''), 3600);
+    toast(particle(seat.name, 'ro') + ' 바꿨습니다' + (isRelay() ? ' (릴레이 표시 이름은 SEAT_LABELS에서 맞춰 주세요)' : ''), 3600);
   }
 
   /* ---------------------------------------------------------- 이벤트 */
@@ -1269,7 +1279,7 @@
         if (!seat) return;
         seat.active = false;
         renderAll();
-        toast(seat.name + '을(를) 예비로 내렸습니다');
+        toast(particle(seat.name, 'eul') + ' 예비로 내렸습니다');
       }
     });
     $('reserveList').addEventListener('click', function (e) {
@@ -1279,7 +1289,7 @@
       if (!seat) return;
       seat.active = true;
       renderAll();
-      toast(seat.name + '이(가) 회의에 합류했습니다');
+      toast(particle(seat.name, 'i') + ' 회의에 합류했습니다');
     });
 
     $('agendaForm').addEventListener('submit', function (e) {
@@ -1308,6 +1318,13 @@
     $('summaryForm').addEventListener('submit', function (e) {
       e.preventDefault();
       makeSummary($('summaryTitle').value, $('summaryBody').value);
+    });
+    $('summaryList').addEventListener('click', function (e) {
+      var del = e.target.closest('[data-del-summary]');
+      if (!del) return;
+      state.items = state.items.filter(function (i) { return i.id !== del.getAttribute('data-del-summary'); });
+      renderAll();
+      toast('요약 카드를 지웠습니다');
     });
 
     $('fileInput').addEventListener('change', function () {

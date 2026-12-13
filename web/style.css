@@ -302,3 +302,9 @@ button { cursor: pointer; }
 /* 피드 안 3줄 요약 카드 */
 .feed-summary { align-self: center; width: min(560px, 100%); margin: 2px 0; box-shadow: var(--shadow-sm); }
 .summary-card li.none, .conclusion-col li.none { list-style: none; margin-left: -14px; }
+
+/* 요약 카드 지우기 */
+.summary-card { position: relative; }
+.summary-card .del { position: absolute; right: 7px; top: 6px; border: 0; background: none; color: #b3aa98; font-size: 11px; padding: 2px 4px; }
+.summary-card .del:hover { color: var(--danger); }
+.summary-card h3 { padding-right: 14px; }

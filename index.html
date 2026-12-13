@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>대표님의 AI 비서실</title>
+<meta name="description" content="대표님 전용 AI 비서실 — 피클 3명·제미나이·뮤즈가 한 방에서 회의합니다. 릴레이 없이도 바로 체험할 수 있습니다." />
+<meta name="theme-color" content="#123c2f" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="assets/favicon.svg" />
+<link rel="stylesheet" href="style.css?v=20261213b" />
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="40" height="40"><rect width="40" height="40" rx="12" fill="#123c2f"/><path d="M11 27V13h6.2c4.3 0 6.8 2.2 6.8 5.7 0 3.4-2.6 5.6-7 5.6H15V27h-4Zm4-6.4h2c2 0 3-.8 3-2.2s-1-2.2-3-2.2h-2v4.4Zm10.4 6.4 4.3-8.1-4-7.9h4.4l2.2 5 2.2-5H38l-4.1 8 4.3 8h-4.4l-2.4-5.2L29 27h-3.6Z" fill="#d9ef6a"/></svg>
+      </span>
+      <div class="brand-text">
+        <p class="eyebrow">AI OFFICE</p>
+        <h1 id="roomTitle">대표님의 AI 비서실</h1>
+        <p class="brand-sub" id="roomSub">대표님 대표 · 피클 3 · 제미나이 · 뮤즈</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="mode-badge local" id="modeBadge">로컬 체험 모드</span>
+      <button class="btn ghost" id="btnConnect">릴레이 연결</button>
+      <button class="icon-btn" id="btnSidebar" title="참석자·안건 보기" aria-label="사이드바 열기">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      </button>
+      <button class="icon-btn" id="btnExport" title="대화 내보내기(JSON)" aria-label="내보내기">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar" id="sidebar">
+      <section class="card people-card">
+        <div class="card-head">
+          <h2>참석자</h2>
+          <span class="muted" id="peopleCount"></span>
+        </div>
+        <div class="person owner" id="ownerCard">
+          <img class="avatar lg" id="ownerAvatar" alt="" />
+          <div class="person-meta">
+            <strong id="ownerName">대표님</strong>
+            <span>대표 · 이 방의 주인</span>
+          </div>
+          <span class="pill owner-pill">대표님</span>
+        </div>
+        <div id="seatList" class="seat-list"></div>
+        <div class="reserve-head">
+          <span>예비 자리</span>
+          <span class="hint">한 번 누르면 활성</span>
+        </div>
+        <div id="reserveList" class="seat-list reserve-list"></div>
+      </section>
+
+      <section class="card agenda-card">
+        <div class="card-head">
+          <h2>안건</h2>
+          <span class="muted" id="agendaStats"></span>
+        </div>
+        <form id="agendaForm" class="inline-form">
+          <input id="agendaInput" maxlength="300" placeholder="안건 추가 (예: 14일 마감 정리)" autocomplete="off" />
+          <button class="btn small" type="submit">추가</button>
+        </form>
+        <ul id="agendaList" class="agenda-list"></ul>
+        <p class="empty-line" id="agendaEmpty">안건을 추가하면 회의와 함께 대기→진행→완료로 관리합니다.</p>
+      </section>
+
+      <section class="card summary-card">
+        <div class="card-head">
+          <h2>자료 3줄 요약</h2>
+          <span class="hint">붙여넣으면 3줄로</span>
+        </div>
+        <form id="summaryForm" class="stack-form">
+          <input id="summaryTitle" maxlength="200" placeholder="자료 제목 또는 링크" autocomplete="off" />
+          <textarea id="summaryBody" rows="3" placeholder="자료 내용을 붙여넣으세요. 핵심 3줄로 정리합니다."></textarea>
+          <button class="btn small" type="submit">요약 카드 만들기</button>
+        </form>
+        <div id="summaryList" class="summary-list"></div>
+      </section>
+    </aside>
+
+    <section class="room">
+      <div class="pinned">
+        <article id="conclusionCard" class="card conclusion-card hidden" aria-live="polite">
+          <div class="conclusion-head">
+            <div>
+              <p class="eyebrow">CONCLUSION</p>
+              <h2>결론 카드</h2>
+            </div>
+            <div class="conclusion-actions">
+              <span class="muted" id="conclusionWhen"></span>
+              <button class="btn tiny" id="btnEditConclusion">수정</button>
+            </div>
+          </div>
+          <div class="conclusion-grid">
+            <div class="conclusion-col decided">
+              <h3><span class="dot"></span>결정</h3>
+              <ul id="conclusionDecided"></ul>
+            </div>
+            <div class="conclusion-col held">
+              <h3><span class="dot"></span>보류</h3>
+              <ul id="conclusionHeld"></ul>
+            </div>
+            <div class="conclusion-col owners">
+              <h3><span class="dot"></span>담당</h3>
+              <ul id="conclusionOwners"></ul>
+            </div>
+            <div class="conclusion-col approval">
+              <h3><span class="dot"></span>대표 승인 필요</h3>
+              <p id="conclusionApproval" class="approval-value">불필요</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="meeting-bar hidden" id="meetingBar">
+        <div class="meeting-info">
+          <span class="live-dot"></span>
+          <strong id="meetingTitle">회의 중</strong>
+          <span class="muted" id="meetingMeta"></span>
+        </div>
+        <div class="meeting-queues" id="meetingQueues"></div>
+        <div class="meeting-actions">
+          <button class="btn tiny" id="btnConclusion">결론 카드</button>
+          <button class="btn tiny ghost" id="btnExtend">+4턴</button>
+          <button class="btn tiny ghost" id="btnEndMeeting">종료</button>
+        </div>
+      </div>
+
+      <div class="feed" id="feed" aria-live="polite"></div>
+
+      <form class="composer" id="composer">
+        <div class="composer-top">
+          <div class="mode-switch" role="tablist" aria-label="회의 방식">
+            <button type="button" class="active" data-mode="all" role="tab">전체 회의</button>
+            <button type="button" data-mode="one" role="tab">1:1</button>
+          </div>
+          <select id="targetSelect" class="target-select hidden" aria-label="1:1 대상"></select>
+          <select id="styleSelect" class="target-select" aria-label="토론 방식">
+            <option value="free">자유 토론</option>
+            <option value="round">순서제</option>
+          </select>
+          <span class="hint composer-hint">@이름 으로 지목</span>
+        </div>
+        <div class="seat-chips" id="seatChips"></div>
+        <div class="quote-bar hidden" id="quoteBar">
+          <span class="quote-icon">↩</span>
+          <div class="quote-preview"><strong id="quoteName"></strong><span id="quoteText"></span></div>
+          <button type="button" class="icon-btn tiny" id="btnQuoteClear" aria-label="인용 취소">✕</button>
+        </div>
+        <div class="attach-bar hidden" id="attachBar"></div>
+        <div class="composer-box">
+          <textarea id="messageInput" rows="2" placeholder="지시를 내리면 비서들이 회의를 시작합니다. 예: 이번 주 마감 3건 정리하고 담당 나눠 줘" maxlength="8000"></textarea>
+          <div class="composer-bottom">
+            <label class="attach-btn" title="사진·파일 첨부">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></svg>
+              <input type="file" id="fileInput" multiple hidden />
+            </label>
+            <span class="hint" id="composerHint">Ctrl+Enter 전송</span>
+            <button class="btn primary" id="btnSend" type="submit">보내기</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>대표님 전용 · <span id="footMode">로컬 저장(localStorage)</span></span>
+    <span class="foot-sep">·</span>
+    <button class="linkish" id="btnClear">화면 비우기</button>
+    <span class="foot-sep">·</span>
+    <span>비밀 키는 브라우저에 넣지 않습니다</span>
+  </footer>
+</div>
+
+<!-- 릴레이 연결 -->
+<div class="modal hidden" id="connectModal" role="dialog" aria-modal="true" aria-labelledby="connectTitle">
+  <div class="modal-card">
+    <button class="modal-close" data-close="connectModal" aria-label="닫기">✕</button>
+    <p class="eyebrow">RELAY</p>
+    <h2 id="connectTitle">릴레이 서버 연결</h2>
+    <p class="modal-desc">Render에 올린 중계 서버 주소를 넣으면 비서들이 실제로 답합니다. 주소가 없으면 지금 그대로 로컬 체험 모드로 씁니다.</p>
+    <label class="field">
+      <span>서버 주소</span>
+      <input id="relayUrl" placeholder="https://my-office-relay.onrender.com" autocomplete="off" inputmode="url" />
+    </label>
+    <button class="btn ghost wide" id="btnCheckRelay" type="button">서버 확인</button>
+    <div class="relay-status hidden" id="relayStatus"></div>
+    <div class="auth-area hidden" id="authArea"></div>
+    <div class="modal-note">
+      <strong>보안</strong> 접속 키(RELAY_SHARED_KEY)는 비서만 씁니다. 이 화면에서는 Google 로그인 또는 서버 비밀번호만 쓰고, 키는 저장하지 않습니다.<br>
+      릴레이에 연결하면 이 브라우저의 로컬 대화 대신 <strong>서버 방 대화</strong>가 표시됩니다.
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="btnLocalMode" type="button">로컬 모드로</button>
+      <button class="btn primary" id="btnDoConnect" type="button" disabled>연결</button>
+    </div>
+  </div>
+</div>
+
+<!-- 결론 카드 -->
+<div class="modal hidden" id="conclusionModal" role="dialog" aria-modal="true" aria-labelledby="conclusionTitle">
+  <div class="modal-card wide-card">
+    <button class="modal-close" data-close="conclusionModal" aria-label="닫기">✕</button>
+    <p class="eyebrow">CONCLUSION</p>
+    <h2 id="conclusionTitle">결론 카드 만들기</h2>
+    <p class="modal-desc">회의에서 나온 내용을 네 칸으로 고정합니다. 한 줄에 하나씩 적어 주세요.</p>
+    <div class="two-col">
+      <label class="field">
+        <span>결정된 것</span>
+        <textarea id="cdDecided" rows="4" placeholder="오늘 마감 3건은 오전 제출"></textarea>
+      </label>
+      <label class="field">
+        <span>보류된 것</span>
+        <textarea id="cdHeld" rows="4" placeholder="체험단 일정은 다음 주 확정"></textarea>
+      </label>
+      <label class="field">
+        <span>담당 (항목=담당자)</span>
+        <textarea id="cdOwners" rows="3" placeholder="마감 3건=피클1"></textarea>
+      </label>
+      <label class="field">
+        <span>대표 승인 필요</span>
+        <input id="cdApproval" placeholder="예: 예산 승인 필요 / 비워 두면 불필요" />
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close="conclusionModal" type="button">취소</button>
+      <button class="btn primary" id="btnSaveConclusion" type="button">고정하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 이름 편집 -->
+<div class="modal hidden" id="renameModal" role="dialog" aria-modal="true" aria-labelledby="renameTitle">
+  <div class="modal-card">
+    <button class="modal-close" data-close="renameModal" aria-label="닫기">✕</button>
+    <p class="eyebrow">SEAT</p>
+    <h2 id="renameTitle">비서 이름 바꾸기</h2>
+    <p class="modal-desc">피클1·2·3을 피클·인절미·찹쌀처럼 부를 수 있습니다. 이 브라우저의 표시 이름이 바뀝니다.</p>
+    <label class="field">
+      <span>표시 이름</span>
+      <input id="renameInput" maxlength="12" autocomplete="off" />
+    </label>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close="renameModal" type="button">취소</button>
+      <button class="btn primary" id="btnSaveRename" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+<script src="config.js?v=20261213b"></script>
+<script src="app.js?v=20261213b"></script>
+</body>
+</html>

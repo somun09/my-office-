@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="피클2">
+  <rect width="200" height="200" rx="100" fill="#fbf3e2"/>
+  <path d="M100 44c-32 0-58 22-58 54 0 34 24 62 58 62s58-28 58-62c0-32-26-54-58-54Z" fill="#f3e3c3"/>
+  <path d="M100 44c-12 0-22 4-30 10 12-2 22 2 30 10 8-8 18-12 30-10-8-6-18-10-30-10Z" fill="#e6cfa4"/>
+  <path d="M100 44V26" stroke="#5f8f3a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M100 32c10-12 22-12 30-6-6 10-18 14-30 6Z" fill="#7cc24f"/>
+  <ellipse cx="82" cy="96" rx="8" ry="10" fill="#3a2f24"/><ellipse cx="118" cy="96" rx="8" ry="10" fill="#3a2f24"/>
+  <circle cx="84" cy="93" r="2.6" fill="#fff"/><circle cx="120" cy="93" r="2.6" fill="#fff"/>
+  <path d="M92 116c5 5 11 5 16 0" fill="none" stroke="#8a6a44" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="66" cy="112" r="7" fill="#f3b7a3" opacity=".7"/><circle cx="134" cy="112" r="7" fill="#f3b7a3" opacity=".7"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="클로드">
+  <rect width="200" height="200" rx="100" fill="#fbeee6"/>
+  <circle cx="100" cy="100" r="62" fill="#f5d3c2"/>
+  <path d="M100 52c6 16 10 22 24 24-14 2-18 8-24 24-6-16-10-22-24-24 14-2 18-8 24-24Z" fill="#d97757"/>
+  <path d="M142 100c3 10 6 13 16 16-10 3-13 6-16 16-3-10-6-13-16-16 10-3 13-6 16-16Z" fill="#c9633f"/>
+  <path d="M58 96c3 9 6 12 15 15-9 3-12 6-15 15-3-9-6-12-15-15 9-3 12-6 15-15Z" fill="#c9633f"/>
+  <path d="M80 130c12 8 28 8 40 0" fill="none" stroke="#9c4a2c" stroke-width="5" stroke-linecap="round"/>
+</svg>

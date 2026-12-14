@@ -73,6 +73,8 @@ my-office-/
 무료 티어는 **15분 동안 안 쓰면 잠들고, 첫 응답이 30초쯤 걸립니다.** 오류가 아닙니다.
 
 ### 1단계 · Render에 릴레이 올리기
+> 이미 배포돼 있습니다: **https://my-office-relay.onrender.com** (서비스 `my-office-relay`, Free 플랜, Singapore).
+
 1. https://dashboard.render.com → **New → Blueprint**
 2. 이 저장소(`somun09/my-office-`)를 고르면 루트의 `render.yaml`을 읽어 서비스가 만들어집니다. (릴레이 폴더만 지정하려면 **Blueprint Path**에 `relay/render.yaml`을 넣어도 됩니다. 또는 **New → Web Service**에서 Root Directory `relay`, Build `pip install -r requirements.txt`, Start `uvicorn main:app --host 0.0.0.0 --port $PORT`, Health Check `/healthz`)
 3. 배포가 끝나면 주소가 나옵니다: `https://my-office-relay.onrender.com`
@@ -97,11 +99,12 @@ my-office-/
 
 ### 3단계 · 화면 연결
 1. https://somun09.github.io/my-office-/ 를 엽니다.
-2. 오른쪽 위 **⋯ → 릴레이 서버 연결** → 서버 주소 입력 → **서버 확인** → 로그인(또는 개방 모드면 바로 연결) → **연결**
+2. `web/config.js`의 `RELAY_URL`이 `https://my-office-relay.onrender.com`로 고정돼 있어, 처음 열면 **알아서 서버 확인 → 방 만들기**까지 합니다. (잠든 서버라 첫 화면이 30~50초 걸릴 수 있습니다.)
 3. 상태 배지가 **서버 방**으로 바뀌면 끝입니다. 이제 참석자 시트에서 **초대 링크**를 복사해 보내면,
    링크를 연 사람·AI가 같은 방에서 대화합니다. AI 멤버는 ⚙ 에서 키·웹훅을 넣으면 실제로 답합니다.
 
-> 미리 고정하려면 `web/config.js`의 `RELAY_URL`에 주소를 넣고 gh-pages를 다시 올리면, 방문할 때마다 주소를 입력하지 않아도 됩니다. (로그인은 여전히 필요합니다.)
+> 다른 주소로 바꾸거나 직접 연결하려면 **⋯ → 릴레이 서버 연결**에서 주소를 고칩니다. **로컬로 돌아가기**를 고르면 다음 방문부터 자동 연결을 하지 않습니다(다시 연결하면 자동 연결이 켜집니다).
+> 로그인(Google·비밀번호)을 켠 서버라면 주소는 자동으로 채워지고, 로그인만 하면 연결됩니다.
 
 ---
 

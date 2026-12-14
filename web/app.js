@@ -973,7 +973,8 @@
     }
     adoptRelay(cand);
   }
-  function adoptRelay(cand) {
+  function adoptRelay(cand, opts) {
+    opts = opts || {};
     var current = room() || makeRoom();
     var headers = {};
     if (relayAuth()) headers['Authorization'] = 'Bearer ' + relayAuth();
@@ -998,20 +999,65 @@
       r.draft.senderId = 'm1';
       state.rooms[r.id] = r;
       state.activeRoomId = r.id;
+      if (current && current.id !== r.id && !current.relay && isBlankRoom(current)) {
+        delete state.rooms[current.id];
+      }
       setToken(r.id, out.member_token);
       setToken(out.room.id, out.member_token);
+      setAutoConnect(true);
       save();
       closeModal('connectModal');
       renderAll();
       startPolling();
-      toast('서버 방을 열었습니다. 초대 링크로 다른 사람·AI를 부르세요');
+      toast(opts.auto ? '릴레이 서버에 연결하고 방을 열었습니다' : '서버 방을 열었습니다. 초대 링크로 다른 사람·AI를 부르세요');
     }).catch(function (err) {
       $('btnDoConnect').disabled = false;
+      if (opts.auto) { toast('서버 방을 열지 못했습니다: ' + err.message); return; }
       showRelayStatus('방을 만들지 못했습니다: ' + esc(err.message), true);
+    });
+  }
+
+  /* config.js 의 RELAY_URL 로 알아서 연결 — 주소를 치지 않아도 서버 방이 열린다. */
+  var AUTO_KEY = 'aiOffice.relayAuto';
+  var autoTrying = false;
+  function autoConnectAllowed() {
+    try { return localStorage.getItem(AUTO_KEY) !== 'off'; } catch (e) { return true; }
+  }
+  function setAutoConnect(on) {
+    try { if (on) localStorage.removeItem(AUTO_KEY); else localStorage.setItem(AUTO_KEY, 'off'); } catch (e) { /* 무시 */ }
+  }
+  function isBlankRoom(r) {
+    return (r.messages || []).filter(function (m) {
+      return m.senderId !== 'system' && m.kind !== 'system';
+    }).length === 0;
+  }
+  function autoConnect() {
+    var base = normalizeUrl(CFG.RELAY_URL);
+    if (!base || autoTrying || !autoConnectAllowed()) return;
+    var r = room();
+    if (r && r.relay && r.relay.url) return;   /* 이미 서버 방에 연결됨 */
+    autoTrying = true;
+    fetch(base + '/healthz').then(function (res) {
+      if (!res.ok) throw new Error('healthz ' + res.status);
+      return res.json();
+    }).then(function (health) {
+      return fetch(base + '/api/auth/status').then(function (res) { return res.json(); })
+        .then(function (auth) {
+          autoTrying = false;
+          var cand = { url: base, health: health, auth: auth,
+                       authMode: (auth && auth.auth_mode) || health.auth_mode || 'open' };
+          if (cand.authMode === 'open') { adoptRelay(cand, { auto: true }); return; }
+          openConnect();
+          $('relayUrl').value = base;
+          checkRelay();
+        });
+    }).catch(function () {
+      autoTrying = false;   /* 잠들었거나 꺼진 서버: 조용히 로컬 방으로 둔다 */
     });
   }
   function backToLocal() {
     stopPolling();
+    setAutoConnect(false);   /* 로컬 방을 고르면 다음 방문에 다시 서버로 붙지 않는다 */
     var local = Object.keys(state.rooms).map(function (k) { return state.rooms[k]; })
       .filter(function (r) { return !r.relay; })[0];
     if (!local) {
@@ -1551,6 +1597,7 @@
     renderAll();
     startPolling();
     autoGrow();
+    autoConnect();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

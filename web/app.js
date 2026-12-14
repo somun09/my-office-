@@ -903,13 +903,49 @@
         '<input id="relayPassword" type="password" autocomplete="current-password" placeholder="DASHBOARD_PASSWORD" /></label>';
       $('btnDoConnect').textContent = '로그인하고 연결';
     } else if (cand.authMode === 'google') {
-      area.innerHTML = '<div id="googleBtn"></div><p class="hint">허용된 Google 계정으로 로그인합니다.</p>';
+      area.innerHTML = '<div id="googleBtn"></div><p class="hint">허용된 Google 계정으로 로그인하면 자동으로 연결됩니다.</p>';
       $('btnDoConnect').textContent = '로그인하고 연결';
+      loadGoogle(cand.auth && cand.auth.google_client_id ? cand.auth.google_client_id : CFG.GOOGLE_CLIENT_ID, cand);
     } else {
       area.innerHTML = '<p class="hint">개방 모드 서버입니다. 연결만 하면 됩니다.</p>';
       $('btnDoConnect').textContent = '연결';
     }
   }
+  function loadGoogle(clientId, cand) {
+    var area = $('authArea');
+    if (!clientId) {
+      area.innerHTML = '<p class="hint">서버가 Google 로그인 모드인데 클라이언트 ID를 받지 못했습니다. web/config.js의 GOOGLE_CLIENT_ID를 채워 주세요.</p>';
+      return;
+    }
+    var mount = function () {
+      if (!window.google || !google.accounts || !google.accounts.id) { setTimeout(mount, 300); return; }
+      google.accounts.id.initialize({
+        client_id: clientId,
+        callback: function (resp) {
+          fetch(cand.url + '/api/auth/google', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ credential: resp.credential })
+          }).then(function (res) { return res.json().then(function (b) { return { ok: res.ok, b: b }; }); })
+            .then(function (out) {
+              if (!out.ok) throw new Error(out.b.detail || 'Google 로그인 거절');
+              setRelayAuth(out.b.token);
+              adoptRelay(cand);
+            })
+            .catch(function (err) { showRelayStatus('Google 로그인 실패: ' + esc(err.message), true); });
+        }
+      });
+      var host = $('googleBtn');
+      if (host) google.accounts.id.renderButton(host, { theme: 'outline', size: 'large', text: 'signin_with', locale: 'ko' });
+    };
+    if (window.google && google.accounts) { mount(); return; }
+    var script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = mount;
+    script.onerror = function () { showRelayStatus('Google 로그인 스크립트를 불러오지 못했습니다', true); };
+    document.head.appendChild(script);
+  }
+
   function connectRelay() {
     if (!relayCandidate) { toast('먼저 서버 확인을 눌러 주세요'); return; }
     var cand = relayCandidate;
@@ -932,7 +968,7 @@
       return;
     }
     if (cand.authMode === 'google') {
-      showRelayStatus('Google 로그인은 서버 설정에서 GOOGLE_CLIENT_ID가 필요합니다. 비밀번호 모드나 개방 모드를 쓰세요.', true);
+      showRelayStatus('아래 Google 버튼으로 로그인하면 자동으로 연결됩니다.', false);
       return;
     }
     adoptRelay(cand);

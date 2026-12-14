@@ -478,15 +478,16 @@
 
     $('seatList').innerHTML = r.members.map(function (m) {
       var status = m.kind === 'ai'
-        ? (isRelayRoom() ? (m.ai && m.ai.ready ? 'AI 연결됨' : 'AI 연결 필요') : '로컬 · 답 안 함')
+        ? (isRelayRoom() ? (m.ai && m.ai.ready ? 'AI 연결됨' : 'AI 연결 필요') : 'AI 미연결')
         : (m.kind === 'owner' ? '방장' : '참여자');
+      var sub = (m.role && m.role !== status) ? m.role + ' · ' + status : status;
       var tools = '';
       if (m.kind === 'ai' && isRelayRoom()) tools += '<button type="button" class="mini-btn" data-act="dm" data-id="' + esc(m.id) + '" title="1:1로 부르기">1:1</button>';
       if (m.kind === 'ai') tools += '<button type="button" class="mini-btn" data-act="ai" data-id="' + esc(m.id) + '" title="AI 설정">⚙</button>';
       if (isOwner() || m.id === r.meId) tools += '<button type="button" class="mini-btn" data-act="rename" data-id="' + esc(m.id) + '" title="이름 바꾸기">✎</button>';
       if (m.kind !== 'owner' && (isOwner() || m.id === r.meId)) tools += '<button type="button" class="mini-btn" data-act="remove" data-id="' + esc(m.id) + '" title="내보내기">✕</button>';
       return '<div class="seat"><img class="avatar sm" src="' + esc(avatarOf(m)) + '" alt="">' +
-        '<div class="person-meta"><strong>' + esc(m.name) + '</strong><span>' + esc(m.role || '') + ' · ' + esc(status) + '</span></div>' +
+        '<div class="person-meta"><strong>' + esc(m.name) + '</strong><span>' + esc(sub) + '</span></div>' +
         '<div class="seat-btns">' + tools + '</div></div>';
     }).join('');
 

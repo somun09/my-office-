@@ -742,6 +742,8 @@
       return;
     }
     var url = inviteUrl(r);
+    $('inviteUrl').value = url;
+    $('inviteField').classList.remove('hidden');
     copyText(url);
   }
 

@@ -1368,6 +1368,15 @@
       });
     });
 
+    $('mentionPop').addEventListener('mousedown', function (e) {
+      if (e.target.closest('[data-mention]')) e.preventDefault();
+    });
+    $('mentionPop').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mention]');
+      if (!b) return;
+      insertMention(b.getAttribute('data-mention'));
+    });
+
     $('senderChips').addEventListener('click', function (e) {
       var b = e.target.closest('[data-sender]');
       if (!b) return;

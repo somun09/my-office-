@@ -602,6 +602,7 @@
     r.draft.quote = null;
     r.draft.files = [];
     $('messageInput').value = '';
+    $('mentionPop').classList.add('hidden');
     autoGrow();
     renderComposer();
     save();
@@ -1219,12 +1220,12 @@
   }
   function renderMentions(query) {
     var r = room();
-    if (!r) return;
-    var q = (query || '').toLowerCase();
+    if (!r || query === null) { $('mentionPop').classList.add('hidden'); return; }
+    var q = String(query || '').toLowerCase();
     var list = r.members.filter(function (m) {
       return m.id !== r.meId && m.name.toLowerCase().indexOf(q) >= 0;
     }).slice(0, 6);
-    if (q === null || !list.length) { $('mentionPop').classList.add('hidden'); return; }
+    if (!list.length) { $('mentionPop').classList.add('hidden'); return; }
     $('mentionPop').innerHTML = list.map(function (m) {
       return '<button type="button" class="mention-item" data-mention="' + esc(m.name) + '">' +
         '<img src="' + esc(avatarOf(m)) + '" alt="">' + esc(m.name) +

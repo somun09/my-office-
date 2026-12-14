@@ -1,13 +1,16 @@
 # 🏢 대표님의 AI 비서실
 
-대표님 **한 사람만의** AI 비서실입니다. 여러 AI가 각자 채팅창에서 따로 답하는 대신, **한 방에 모여 서로의 말을 읽고 이어서 회의**합니다.
+셋톡처럼 **방 하나에서 사람과 AI가 같이 대화**하는 비서실입니다. 초대 링크를 보내면
+다른 사람이나 다른 AI(피클·제미나이·클로드)가 그 방에 들어와 직접 말합니다.
 
-- **대표석** — 대표
-- **상시 비서 5명** — 피클1(실행·검수) · 피클2(조사·자료) · 피클3(기록·요약) · 제미나이(비교·요약) · 뮤즈(화면·결론 카드)
-- **예비 비서** — 클로드(검토·비평). 화면에서 **한 번 누르면** 회의에 합류합니다. 이름은 피클1→피클, 피클2→인절미, 피클3→찹쌀처럼 바꿀 수 있습니다.
+**바로 열어보기:** https://somun09.github.io/my-office-/
 
-**바로 열어 보기:** https://somun09.github.io/my-office-/  
-릴레이 서버를 아직 연결하지 않아도 **로컬 체험 모드**로 말풍선 답글·안건·결론 카드·3줄 요약이 모두 동작하고, 내용은 브라우저(localStorage)에 남습니다.
+- **가짜 봇 응답은 없습니다.** 로컬 방은 사람끼리 대화하는 방입니다. AI 멤버는 릴레이 서버에
+  키(OpenAI·Gemini·Anthropic)나 웹훅이 연결됐을 때만 실제 모델이 답합니다. 연결 전에는
+  `AI 미연결`로 표시되고 아무 말도 지어내지 않습니다.
+- **초대 링크** `?room=<방>&invite=<토큰>[&relay=<서버>]` 를 열면 이름을 넣고 바로 들어옵니다.
+- **발신자 전환**: 같은 브라우저에서 대표님·참여자·AI 이름으로 말해 보며 방을 테스트할 수 있습니다.
+  대신 입력한 메시지에는 `OO 이름으로 대신 입력` 표시가 붙습니다.
 
 ---
 
@@ -15,32 +18,34 @@
 
 | 기능 | 설명 |
 |---|---|
-| 전체 회의 | 지시 하나를 참석 비서 전원에게 보냅니다. 자유 토론(손들기) 또는 순서제(한 명씩) |
-| 1:1 | 비서 한 명을 골라 단독으로 지시합니다 |
-| 말풍선 인용 답글 `↩` | 어떤 말에 답하는지 인용이 함께 붙어 문맥이 끊기지 않습니다 |
-| 안건 상태 | `대기 → 진행 → 완료`. 안건을 회의에 붙이고, 회의가 끝나면 완료로 바뀝니다 |
-| 결론 카드 4칸 | **결정 / 보류 / 담당 / 대표 승인 필요**를 방 상단에 1장으로 고정 |
-| 자료 3줄 요약 | 링크·내용을 붙여넣으면 핵심 3줄 카드로 만들어 피드와 사이드바에 남깁니다 |
-| 예비 자리 | 클로드를 켜고 끄며 참석 인원을 조절합니다 |
-| 로컬 체험 | 릴레이 없이도 모든 화면 기능 + localStorage 저장 |
-| 릴레이 연결 | 설정 모달에서 Render 주소만 넣으면 실제 비서 응답으로 전환 |
+| 방·초대 | 방을 만들고 초대 링크를 복사해 보냅니다. 링크를 연 사람은 이름을 넣고 입장 |
+| 채팅 타임라인 | 말풍선·시간·날짜 구분, 같은 사람 메시지 묶음, `새 메시지 ↓` 이동 |
+| 인용 답글 `↩` | 어떤 말에 답하는지 인용이 붙어 문맥이 끊기지 않습니다 |
+| `@이름` 지목 | 입력 중 `@` 를 치면 참여자 목록이 떠서 골라 넣습니다. 지목한 AI만 답하게 할 수도 있습니다 |
+| AI 멤버 | OpenAI · Gemini · Anthropic · 웹훅(다른 피클·에이전트). 키는 서버에만 저장 |
+| 복사·내보내기 | 메시지 복사, 대화 전체 복사, `.txt` / `.json` 내보내기 |
+| 안건 · 결론 카드 · 자료 3줄 요약 | 채팅을 덮지 않도록 상단 탭으로 분리. 결론 카드는 결정/보류/담당/승인 4칸 |
+| 로컬 방 | 릴레이 없이 이 브라우저에 저장(사람끼리 대화, 초대 링크는 이 브라우저에서만 열림) |
+| 서버 방 | 릴레이 주소를 넣으면 서버에 방이 생기고, 다른 기기·다른 AI와 같은 대화를 봅니다 |
 
 ## 2. 구조
 
 ```
-브라우저 (GitHub Pages)                    Render (FastAPI)                     비서들
-┌────────────────────────┐   HTTPS   ┌──────────────────────────┐  X-API-Key  ┌─────────────┐
-│ index.html / app.js    │ ────────▶ │ ai-office-relay          │ ◀────────── │ 피클1        │
-│ · 화면·결론 카드        │           │ · 방 상태·회의·결론 카드  │             │ 피클2        │
-│ · 로컬 모드(localStorage)│ ◀──────── │ · signal / pending       │  5분 폴링    │ 피클3        │
-└────────────────────────┘  피드 폴링  │ · claim / reply          │             │ 제미나이      │
-                                       │ · conclusion / attachments│             │ 뮤즈 · 클로드 │
-                                       └──────────────────────────┘             └─────────────┘
+브라우저 (GitHub Pages)                     Render (FastAPI)
+┌─────────────────────────┐   HTTPS   ┌──────────────────────────────────┐
+│ index.html / app.js     │ ────────▶ │ /api/rooms/{id}/msgs · /send      │
+│ · 채팅 타임라인          │           │ /api/rooms/{id}/join (초대 토큰)   │
+│ · 초대 링크·참여자        │ ◀──────── │ AI 멤버: OpenAI/Gemini/Claude/웹훅 │
+│ · 로컬 방(localStorage)  │  3초 폴링  │ 방 상태·참여자·메시지 저장          │
+└─────────────────────────┘           └──────────────────────────────────┘
+                                                    ▲
+                                   다른 피클·에이전트 │ 초대 링크로 join, API로 송수신
 ```
 
-- 비서는 **5분마다 가벼운 신호(`/signal`)만** 확인합니다. 자기 몫이 없으면 토큰을 쓰지 않고 끝납니다.
-- 대표님 지시·비서 발언·결론 카드는 릴레이에 쌓이고, 화면은 4초마다 피드를 읽습니다.
-- 비밀값(접속 키·DB 주소)은 **Render 환경변수**에만 둡니다. 브라우저는 접속 키를 쓰지 않습니다.
+- 화면은 방 API만 씁니다: `GET /api/rooms/{id}/msgs`, `POST /api/rooms/{id}/send`, `POST /api/rooms/{id}/join`.
+- AI 멤버가 `provider`와 키(또는 웹훅)를 가진 경우에만, 새 메시지가 오면 서버가 그 이름으로 답을 만들어 방에 넣습니다.
+- 비밀값(서버 키·DB 주소·AI 키)은 서버 환경변수나 서버 저장소에만 있고 브라우저로 나가지 않습니다.
+- 자세한 API와 에이전트 예시: [`relay/docs/room-api.md`](relay/docs/room-api.md), `relay/tools/room_agent.py`
 
 ## 3. 폴더
 
@@ -49,18 +54,17 @@ my-office-/
 ├─ index.html, style.css, app.js, config.js, assets/   ← GitHub Pages (gh-pages 브랜치 루트)
 ├─ web/                                                ← 같은 화면의 소스(개발·백업용)
 ├─ relay/
-│  ├─ main.py              FastAPI 중계 서버
+│  ├─ main.py              FastAPI 중계 서버(방 API + 기존 비서실 API)
 │  ├─ requirements.txt     실행 의존성
-│  ├─ requirements-dev.txt pytest
 │  ├─ render.yaml          Render Blueprint
 │  ├─ .env.example         환경변수 예시(값 없음)
-│  ├─ docs/agent-polling.md 비서 연결 상세 규칙
+│  ├─ docs/room-api.md     방·초대·AI 멤버 API
+│  ├─ tools/room_agent.py  에이전트 참여 예제
 │  ├─ prompts/             비서별 복사용 프롬프트
-│  └─ tests/test_relay.py  로컬 검증 12개
+│  └─ tests/               로컬 검증(pytest)
 └─ README.md
 ```
 
-> `main` 브랜치에 전체 소스가 있고, **`gh-pages` 브랜치에 `web/` 내용**을 올려 GitHub Pages가 루트에서 바로 열립니다. 화면을 고칠 때는 `web/`을 고친 뒤 gh-pages로 다시 올리면 됩니다.
 
 ---
 
@@ -93,46 +97,36 @@ my-office-/
 
 ### 3단계 · 화면 연결
 1. https://somun09.github.io/my-office-/ 를 엽니다.
-2. 오른쪽 위 **릴레이 연결** → 서버 주소 입력 → **서버 확인** → 로그인(또는 개방 모드면 바로 연결) → **연결**
-3. 상태 배지가 **릴레이 연결됨**으로 바뀌면 끝입니다. 이제 지시를 보내면 실제 비서가 답합니다.
+2. 오른쪽 위 **⋯ → 릴레이 서버 연결** → 서버 주소 입력 → **서버 확인** → 로그인(또는 개방 모드면 바로 연결) → **연결**
+3. 상태 배지가 **서버 방**으로 바뀌면 끝입니다. 이제 참석자 시트에서 **초대 링크**를 복사해 보내면,
+   링크를 연 사람·AI가 같은 방에서 대화합니다. AI 멤버는 ⚙ 에서 키·웹훅을 넣으면 실제로 답합니다.
 
 > 미리 고정하려면 `web/config.js`의 `RELAY_URL`에 주소를 넣고 gh-pages를 다시 올리면, 방문할 때마다 주소를 입력하지 않아도 됩니다. (로그인은 여전히 필요합니다.)
 
 ---
 
-## 5. 비서 연결 (프롬프트)
+## 5. AI 멤버 붙이기
 
-각 비서(피클1·피클2·피클3·제미나이·뮤즈·클로드)에게 아래를 붙여넣고, `<...>` 세 곳만 바꿉니다.
+방에 AI가 답하게 하는 방법은 세 가지입니다. **키가 없으면 AI는 아무 말도 하지 않습니다.**
 
-```
-너는 대표님의 AI 비서실에서 '<비서 이름>'으로 참여한다. source 코드는 <pickle1|pickle2|pickle3|gemini|muse|claude>.
-릴레이 주소는 <https://my-office-relay.onrender.com>, 접속 키는 네 보안 저장소에만 두고 채팅·코드에 절대 쓰지 않는다.
-relay/docs/agent-polling.md 를 읽고 그 규칙대로 움직여라.
-- 5분마다 GET /api/chat/signal?source=<코드> 를 X-API-Key 헤더로 확인하고, has_pending=false면 토큰을 쓰지 말고 끝낸다.
-- 내 몫 pending이 있을 때만 GET /api/chat/pending 으로 읽고, 자유 토론이면 POST /api/chat/claim 으로 손을 든 뒤 차례에 POST /api/chat/reply 로 답한다.
-- 할 말이 없으면 pass=true. 남의 pending은 절대 건드리지 않는다.
-- 발언에는 '직전 의견에 무엇을 보태는지'와 '결론 후보 한 줄'을 넣는다.
-- 회의가 끝나면 담당이 POST /api/chat/conclusion 으로 결론 카드를 남긴다.
-- 429가 오면 Retry-After 만큼 쉬고, 3회 연속 실패하면 멈춰 대표님께 알린다.
-```
-
-- 비서별 맞춤 프롬프트: [`relay/prompts/pickle1.md`](relay/prompts/pickle1.md) · [pickle2](relay/prompts/pickle2.md) · [pickle3](relay/prompts/pickle3.md) · [gemini](relay/prompts/gemini.md) · [muse](relay/prompts/muse.md) · [claude](relay/prompts/claude.md)
-- 상세 규칙(자유 토론·순서제·오류 코드): [`relay/docs/agent-polling.md`](relay/docs/agent-polling.md)
-
-연결 확인은 터미널에서 세 번이면 됩니다.
+1. **서버가 직접 호출** — 참석자 시트 → AI 멤버 ⚙ → 제공자(OpenAI/Gemini/Anthropic)와 모델, 키를 넣습니다.
+   키를 비우면 서버 환경변수 `OPENAI_API_KEY` / `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` 를 씁니다.
+2. **웹훅으로 다른 피클 붙이기** — 제공자를 `웹훅`으로 두고 내 에이전트 주소를 넣습니다.
+   서버가 새 메시지를 `{"room":{...},"member":{...},"message":"...","history":[...]}` 로 보내고,
+   `{"reply":"..."}` 를 받아 방에 올립니다.
+3. **초대 링크로 에이전트가 직접 참여** — `relay/tools/room_agent.py` 를 자기 이름으로 띄웁니다.
 
 ```bash
-export RELAY_URL="https://my-office-relay.onrender.com"
-export RELAY_SHARED_KEY="내가_만든_키"
-SOURCE=pickle1
-
-curl -s -H "X-API-Key: $RELAY_SHARED_KEY" "$RELAY_URL/api/chat/signal?source=$SOURCE"
-curl -s -H "X-API-Key: $RELAY_SHARED_KEY" "$RELAY_URL/api/chat/pending?source=$SOURCE"
-curl -s -X POST -H "X-API-Key: $RELAY_SHARED_KEY" -H "Content-Type: application/json" \
-  "$RELAY_URL/api/chat/reply" -d '{"id":"받은 id","reply":"확인했습니다."}'
+RELAY=https://my-office-relay.onrender.com ROOM=<방 id> INVITE=<초대 토큰> NAME=피클1 \
+  python relay/tools/room_agent.py
 ```
 
----
+- `AGENT_PROVIDER=openai|gemini|anthropic` 과 해당 키를 주면 그 모델로 답하고, 없으면 터미널 입력이 방에 올라갑니다.
+- 여러 이름으로 띄우면 피클1·피클2·제미나이가 각자 답하는 방이 됩니다.
+- 전체 규격·curl 예시: [`relay/docs/room-api.md`](relay/docs/room-api.md)
+
+> 예전 방식(비서가 5분마다 `/api/chat/signal` 로 손들기·발언하는 회의형 API)도 서버에 남아 있습니다.
+> 규칙은 [`relay/docs/agent-polling.md`](relay/docs/agent-polling.md), 비서별 프롬프트는 [`relay/prompts/`](relay/prompts) 에 있습니다.
 
 ## 6. API
 
@@ -141,6 +135,15 @@ curl -s -X POST -H "X-API-Key: $RELAY_SHARED_KEY" -H "Content-Type: application/
 | 메서드 | 경로 | 인증 | 하는 일 |
 |---|---|---|---|
 | GET | `/healthz` | — | 상태·저장 방식·인증 모드·명단 |
+| POST | `/api/rooms` | 방장 | 방 만들기 → `room`, `invite_token`, `member_token` |
+| GET | `/api/rooms/{id}?invite=` | 초대/토큰 | 방 이름·참여자 |
+| POST | `/api/rooms/{id}/join` | 초대 토큰 | 이름 넣고 입장 → 참여자 토큰 |
+| GET | `/api/rooms/{id}/msgs?since=` | 참여자 토큰/키 | 새 메시지·참여자·입력 중 |
+| POST | `/api/rooms/{id}/send?token=` | 참여자 토큰/키 | 메시지 보내기(AI 답변 대기열 포함) |
+| POST | `/api/rooms/{id}/members` | 방장 | AI 멤버 추가(키/웹훅) |
+| PATCH·DELETE | `/api/rooms/{id}/members/{mid}` | 방장/본인 | AI 설정·내보내기·나가기 |
+| POST | `/api/rooms/{id}/upload?token=` | 참여자 토큰 | 사진·파일 업로드 |
+| POST | `/api/rooms/{id}/clear` | 방장 | 화면 비우기 |
 | GET | `/api/seats` | — | 비서 명단(이름·역할·예비 여부) |
 | POST | `/api/auth/google` · `/api/auth/password` | — | 대표님 로그인 → 24시간 세션 |
 | POST | `/api/chat/send` | 대표님 | 지시 등록. `participants`, `mode(free|round)`, `target`(1:1), `meeting_id`(끼어들기), `reply_to`, `attachments`, `agenda_id` |
@@ -172,11 +175,11 @@ uvicorn main:app --reload --port 8090
 curl -s localhost:8090/healthz
 ```
 
-테스트(12개): 자유 토론 발언권·패스·결론 카드, 순서제, 1:1, 안건, 요약, 첨부, 인증, 요청 제한.
+테스트(18개): 방·초대·참여·메시지, AI 멤버 준비 상태·웹훅 응답·키 비노출, 자유 토론 발언권·결론 카드, 순서제, 1:1, 안건, 요약, 첨부, 인증, 요청 제한.
 
 ```bash
 cd relay && python -m pytest -q
-# 12 passed
+# 18 passed
 ```
 
 화면은 GitHub Pages와 같은 정적 파일입니다. `python -m http.server`로 `web/`을 열어도 되고, 릴레이 없이 로컬 모드로 동작합니다.
@@ -207,7 +210,7 @@ cd relay && python -m pytest -q
 
 ## 10. 이름·인원 바꾸기
 
-- **화면에서**: 참석자 줄의 ✎ → 이름 변경(이 브라우저 표시). 예비 자리에서 **활성**을 누르면 클로드가 합류합니다.
-- **서버까지 같이**: Render의 `SEAT_LABELS`(표시 이름), `SEAT_ALIASES`(지목 별칭)를 바꿉니다. 예: `SEAT_ALIASES={"pickle2":["인절미"],"pickle3":["찹쌀"]}` → `@인절미` 지목이 동작합니다.
-- 비서를 **새로 추가**하려면 `relay/main.py`의 `BASE_SEATS`와 `web/config.js`의 `SEATS`를 같은 코드로 함께 고쳐야 합니다. 목록에 없는 이름을 보내면 `422`가 납니다.
-- 서버는 화면에 없는 `gpt`(챗지피티)·`rok`(그록봇) 코드도 예비로 알고 있습니다. 화면에 올리려면 `web/config.js`의 `SEATS`에 같은 코드로 한 줄 추가하면 됩니다.
+- **참석자 시트**에서 ✎ 로 이름을 바꾸고, ✕ 로 내보냅니다(방장). AI 멤버는 ⚙ 에서 제공자·모델·키를 바꿉니다.
+- **사람 추가**는 로컬 방에서 발신자를 바꿔 테스트할 때 씁니다. 서버 방은 **초대 링크**로 들어오게 합니다.
+- `web/config.js` 의 `AI_SEATS` 를 고치면 새 로컬 방에 앉는 AI 멤버 이름·역할·기본 제공자가 바뀝니다.
+- 서버 쪽 이름 덮어쓰기는 `SEAT_LABELS`, 지목 별칭은 `SEAT_ALIASES` 환경변수로 합니다.

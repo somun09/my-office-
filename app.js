@@ -231,6 +231,16 @@
     save();
     return msg;
   }
+  function appendTo(target, senderName, text, kind, senderId) {
+    target.seq = Number(target.seq || 0) + 1;
+    target.messages.push({
+      id: 'l' + rand(8), seq: target.seq, senderId: senderId || 'system', senderName: senderName,
+      senderKind: kind === 'system' ? 'system' : 'human', text: text,
+      kind: kind || 'chat', createdAt: nowIso()
+    });
+    return target;
+  }
+
   function visibleMessages() {
     var r = room();
     if (!r) return [];
@@ -587,6 +597,19 @@
     });
   }
 
+  function unreadyMentionNote(text) {
+    var r = room();
+    if (!r) return '';
+    var out = [];
+    r.members.forEach(function (m) {
+      if (m.kind !== 'ai') return;
+      if (String(text).indexOf('@' + m.name) < 0) return;
+      if (!(isRelayRoom() && m.ai && m.ai.ready)) out.push(m.name);
+    });
+    if (!out.length) return '';
+    return out.join(', ') + ' 은(는) 아직 AI가 연결되지 않아 답하지 않습니다. 릴레이와 키를 연결해 주세요';
+  }
+
   function sendMessage() {
     var input = $('messageInput');
     var text = input.value.trim();
@@ -594,8 +617,10 @@
     var files = (r.draft.files || []).slice();
     if (stateI.sending) return;
     if (!text && !files.length) { toast('보낼 내용을 적어 주세요'); return; }
+    var note = unreadyMentionNote(text);
     if (isRelayRoom()) relaySend(text || '(첨부)', files);
     else localSend(text || '(첨부)', files);
+    if (note) toast(note, 4200);
   }
 
   function clearDraft() {
@@ -758,13 +783,28 @@
     if (!name) { toast('이름을 넣어 주세요'); return; }
     $('btnJoin').disabled = true;
     if (!p.relay) {
+      var existing = state.rooms[p.roomId];
+      if (existing) {
+        var found = existing.members.filter(function (x) {
+          return x.name === name && (x.kind === 'human' || x.kind === 'owner');
+        })[0];
+        if (!found) {
+          found = { id: 'm' + rand(5), name: name, kind: 'human', role: '참여자', color: '#6c7cf0' };
+          existing.members.push(found);
+          appendTo(existing, '안내', name + ' 님이 들어왔습니다', 'system');
+        }
+        existing.meId = found.id;
+        existing.draft.senderId = found.id;
+        state.activeRoomId = existing.id;
+        save();
+        finishJoin();
+        return;
+      }
       var r = makeRoom({ id: p.roomId, invite: p.invite, name: CFG.ROOM_NAME || '대표님의 AI 비서실' });
       r.members = [ownerMember(), { id: 'm2', name: name, kind: 'human', role: '참여자', color: '#6c7cf0' }];
       r.meId = 'm2';
       r.draft.senderId = 'm2';
-      r.messages.push({ id: 'l' + rand(8), seq: 1, senderId: 'system', senderName: '안내', senderKind: 'system',
-        text: name + ' 님이 들어왔습니다 · 로컬 방(이 브라우저에만 저장)', kind: 'system', createdAt: nowIso() });
-      r.seq = 1;
+      appendTo(r, '안내', name + ' 님이 들어왔습니다 · 로컬 방(이 브라우저에만 저장)', 'system');
       state.rooms[r.id] = r;
       state.activeRoomId = r.id;
       save();
@@ -780,7 +820,7 @@
       if (!res.ok) throw new Error((d && d.detail) || ('참여 실패 (' + res.status + ')'));
       return d;
     }); }).then(function (out) {
-      var r = makeRoom({ id: 'srv-' + p.roomId, name: (out.room && out.room.name) || CFG.ROOM_NAME,
+      var r = makeRoom({ id: 'srv-' + p.roomId + '-' + out.member.id, name: (out.room && out.room.name) || CFG.ROOM_NAME,
         invite: p.invite, relay: { url: base, id: p.roomId, invite: p.invite }, meId: out.member.id });
       r.members = (out.room && out.room.members) ? out.room.members : (out.members || []);
       r.draft.senderId = out.member.id;

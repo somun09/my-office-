@@ -1,11 +1,12 @@
 /* 대표님의 AI 비서실 — 화면 설정
  * RELAY_URL: 비워 두면 로컬 방(이 브라우저 저장), 넣으면 그 서버의 방에 연결합니다.
+ *   주소를 넣어 두면 처음 화면에서 알아서 서버 방을 열고 초대 링크까지 바로 만듭니다.
  * GOOGLE_CLIENT_ID: 릴레이가 Google 로그인 모드일 때만 쓰는 공개 값입니다.
  * AI_SEATS: 방을 처음 만들 때 앉혀 두는 AI 멤버입니다.
  *   provider 는 "none" 이면 아직 연결 안 됨(서버에서 키/웹훅을 넣어야 답합니다)입니다.
  */
 window.AI_OFFICE_CONFIG = {
-  RELAY_URL: "",
+  RELAY_URL: "https://my-office-relay.onrender.com",
   GOOGLE_CLIENT_ID: "",
   ROOM_NAME: "대표님의 AI 비서실",
   OWNER: { name: "대표님", avatar: "assets/owner.svg" },
